@@ -1,0 +1,187 @@
+<!doctype html> <!-- Déclare un document HTML5 -->
+<html lang="fr" data-theme="light"> <!-- Page en français ; thème clair par défaut, corrigé aussitôt par le script ci-dessous -->
+<head> <!-- Début de l'en-tête (métadonnées, styles) -->
+<meta charset="utf-8"> <!-- Encodage UTF-8 pour les accents -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"> <!-- Adapte la page aux téléphones et aux encoches -->
+<meta name="color-scheme" content="light dark"> <!-- Indique que la page gère les deux thèmes -->
+<title>Assistant d'orientation</title> <!-- Titre du document -->
+<script> /* Applique le thème AVANT le premier affichage pour éviter tout flash */
+(function () { /* Fonction isolée pour ne rien exposer */
+  var pref = "auto"; /* Préférence par défaut : suivre le système */
+  try { pref = localStorage.getItem("theme-pref") || "auto"; } catch (e) {} /* Lit la préférence mémorisée */
+  var sombre = pref === "dark" || (pref === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); /* Résout le thème effectif */
+  document.documentElement.setAttribute("data-theme", sombre ? "dark" : "light"); /* Pose le thème sur <html> */
+})(); /* Exécute immédiatement */
+</script> <!-- Fin du script de thème -->
+<link rel="stylesheet" href="style.css"> <!-- Feuille de styles de l'interface -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@400;500;600&display=swap" media="print" onload="this.media='all'"> <!-- Polices Inter et Newsreader (facultatives, non bloquantes ; repli sur les polices système hors-ligne) -->
+</head> <!-- Fin de l'en-tête -->
+<body> <!-- Début du corps de la page -->
+
+<!-- Jeu d'icônes vectorielles (Lucide) défini une seule fois, utilisé partout via <use href="#i-nom"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"> <!-- Conteneur invisible du sprite -->
+  <symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol> <!-- Logo : cœur et pouls -->
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol> <!-- Microphone -->
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></symbol> <!-- Arrêt (carré plein) -->
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol> <!-- Flèche d'envoi -->
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol> <!-- Soleil -->
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol> <!-- Lune -->
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol> <!-- Écran (thème automatique) -->
+  <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol> <!-- Haut-parleur actif -->
+  <symbol id="i-volume-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol> <!-- Haut-parleur coupé -->
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol> <!-- Conversation -->
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol> <!-- Accueil -->
+  <symbol id="i-life-buoy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol> <!-- Guide d'utilisation -->
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol> <!-- Base de connaissances -->
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></symbol> <!-- Tests -->
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol> <!-- Information -->
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol> <!-- Alerte -->
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol> <!-- Horloge (avis rapide) -->
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol> <!-- Activité -->
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol> <!-- Succès -->
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol> <!-- Échec -->
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol> <!-- Aide, indéterminé -->
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol> <!-- Fermer -->
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol> <!-- Chevron vers le bas -->
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol> <!-- Chevron vers la droite -->
+  <symbol id="i-play-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></symbol> <!-- Cas de démonstration -->
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol> <!-- Télécharger -->
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol> <!-- Coche -->
+  <symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol> <!-- Menu -->
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol> <!-- Ajouter -->
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol> <!-- Supprimer -->
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol> <!-- Copier -->
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol> <!-- Confidentialité -->
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol> <!-- Recherche -->
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol> <!-- Bouclier -->
+  <symbol id="i-git-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol> <!-- Chaînage avant -->
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol> <!-- Chaînage arrière (but) -->
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol> <!-- Recharger -->
+  <symbol id="i-speak" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></symbol> <!-- Écouter -->
+</svg> <!-- Fin du sprite -->
+
+<div id="chargement" class="chargement" role="status"> <!-- Écran de chargement affiché jusqu'au premier état reçu de Python -->
+  <svg class="pouls" viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h12l4-9 6 18 5-12 3 3h22"/></svg> <!-- Tracé de pouls animé -->
+  <p id="chargement-txt">Chargement de l'assistant…</p> <!-- Message de chargement -->
+  <div id="chargement-erreur" class="chargement-erreur" hidden> <!-- Erreur si Python ne répond pas -->
+    <p>La connexion avec le moteur n'a pas pu être établie. Vérifiez que l'application est toujours lancée, puis rechargez la page.</p> <!-- Explication de l'erreur -->
+    <button id="btn-recharger" class="btn btn-primaire" type="button"><svg class="ic"><use href="#i-refresh"/></svg><span>Recharger la page</span></button> <!-- Recharge -->
+  </div> <!-- Fin de l'erreur -->
+</div> <!-- Fin de l'écran de chargement -->
+
+<div class="app" id="app"> <!-- Conteneur principal : panneau latéral et colonne de contenu -->
+
+  <aside id="lateral" class="lateral" aria-label="Navigation principale"> <!-- Panneau latéral (tiroir sur mobile) -->
+    <div class="lateral-tete"> <!-- Marque et fermeture mobile -->
+      <div class="marque"> <!-- Bloc logo et nom -->
+        <span class="logo"><svg class="ic"><use href="#i-heart-pulse"/></svg></span> <!-- Logo -->
+        <div class="marque-txt"><strong>Assistant d'orientation</strong><span>Système expert · IA symbolique</span></div> <!-- Nom et sous-titre -->
+      </div> <!-- Fin du bloc logo -->
+      <button id="btn-fermer-lateral" class="btn-icone" type="button" aria-label="Fermer le menu"><svg class="ic"><use href="#i-x"/></svg></button> <!-- Ferme le tiroir (mobile) -->
+    </div> <!-- Fin de la tête -->
+    <button id="btn-nouvelle" class="btn btn-primaire btn-bloc" type="button"><svg class="ic"><use href="#i-plus"/></svg><span>Nouvelle conversation</span></button> <!-- Nouvelle conversation -->
+    <nav class="nav" aria-label="Sections"> <!-- Navigation entre les pages -->
+      <button class="nav-item" type="button" data-page="accueil" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Accueil</span></button> <!-- Navigation : Accueil -->
+      <button class="nav-item" type="button" data-page="chat"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Conversation</span></button> <!-- Navigation : Conversation -->
+      <button class="nav-item" type="button" data-page="guide"><svg class="ic" aria-hidden="true"><use href="#i-life-buoy"/></svg><span>Guide d'utilisation</span></button> <!-- Navigation : Guide d'utilisation -->
+      <button class="nav-item" type="button" data-page="kb"><svg class="ic" aria-hidden="true"><use href="#i-database"/></svg><span>Base de connaissances</span></button> <!-- Navigation : Base de connaissances -->
+      <button class="nav-item" type="button" data-page="tests"><svg class="ic" aria-hidden="true"><use href="#i-flask"/></svg><span>Tests</span></button> <!-- Navigation : Tests -->
+      <button class="nav-item" type="button" data-page="apropos"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>À propos</span></button> <!-- Navigation : À propos -->
+    </nav> <!-- Fin de la navigation -->
+    <section class="histo" aria-label="Conversations précédentes"> <!-- Historique des conversations -->
+      <div class="histo-tete"><span>Conversations</span><button id="btn-tout-effacer" class="lien-petit" type="button" hidden>Tout effacer</button></div> <!-- Titre et effacement global -->
+      <ul id="histo-liste" class="histo-liste"></ul> <!-- Liste remplie par le script -->
+      <p id="histo-vide" class="histo-vide" hidden>Vos conversations apparaîtront ici.</p> <!-- État vide -->
+    </section> <!-- Fin de l'historique -->
+    <div class="lateral-pied"><svg class="ic"><use href="#i-lock"/></svg><span>Conservées le temps de la session seulement. Rien n'est enregistré ni envoyé.</span></div> <!-- Mention de confidentialité -->
+  </aside> <!-- Fin du panneau latéral -->
+
+  <div id="scrim" class="scrim" hidden></div> <!-- Voile derrière le tiroir mobile -->
+
+  <div class="colonne"> <!-- Colonne de contenu -->
+    <header class="barre"> <!-- Barre supérieure -->
+      <button id="btn-menu" class="btn-icone" type="button" aria-label="Ouvrir le menu" aria-controls="lateral"><svg class="ic"><use href="#i-menu"/></svg></button> <!-- Ouvre le tiroir (mobile) -->
+      <h1 id="titre-page" class="barre-titre">Accueil</h1> <!-- Titre de la page courante -->
+      <span id="barre-etat" class="barre-etat" hidden></span> <!-- Progression du questionnaire -->
+      <div class="menu-zone"> <!-- Zone du menu des démonstrations -->
+        <button id="btn-demo" class="btn-icone" type="button" aria-haspopup="menu" aria-expanded="false" title="Cas de démonstration" aria-label="Cas de démonstration"><svg class="ic"><use href="#i-play-circle"/></svg></button> <!-- Ouvre le menu -->
+        <div id="menu-demo" class="menu" role="menu" hidden></div> <!-- Menu rempli par le script -->
+      </div> <!-- Fin de la zone -->
+      <button id="btn-voix" class="btn-icone" type="button" aria-pressed="false" title="Lecture vocale des réponses" aria-label="Lecture vocale des réponses"><svg class="ic"><use id="voix-use" href="#i-volume-off"/></svg></button> <!-- Active la lecture à voix haute -->
+      <div class="menu-zone"> <!-- Zone du menu de thème -->
+        <button id="btn-theme" class="btn-icone" type="button" aria-haspopup="menu" aria-expanded="false" title="Thème" aria-label="Choisir le thème"><svg class="ic"><use id="theme-use" href="#i-monitor"/></svg></button> <!-- Ouvre le menu de thème -->
+        <div id="menu-theme" class="menu menu-etroit" role="menu" hidden></div> <!-- Menu rempli par le script -->
+      </div> <!-- Fin de la zone -->
+      <div class="progres" aria-hidden="true"><i id="progres"></i></div> <!-- Barre de progression -->
+    </header> <!-- Fin de la barre -->
+
+    <div class="bandeau" role="note"> <!-- Rappel permanent des signes d'alerte -->
+      <svg class="ic"><use href="#i-alert"/></svg> <!-- Icône d'alerte -->
+      <span><strong>Urgence :</strong> douleur abdominale intense, malaise ou saignements abondants, rendez-vous sans attendre aux urgences.</span> <!-- Message -->
+    </div> <!-- Fin du bandeau -->
+
+    <main class="principal"> <!-- Zone des pages -->
+
+      <section id="page-accueil" class="page actif"><div class="contenu contenu-large" id="accueil"></div></section> <!-- Page : accueil -->
+
+      <section id="page-chat" class="page"> <!-- Page : conversation -->
+        <div id="defilement" class="defilement"> <!-- Zone qui défile -->
+          <div id="fil" class="fil" aria-live="polite" aria-relevant="additions"></div> <!-- Fil des messages -->
+          <div id="frappe" class="fil frappe" hidden role="status"> <!-- Indicateur de réflexion -->
+            <span class="avatar"><svg class="ic"><use href="#i-heart-pulse"/></svg></span> <!-- Avatar -->
+            <svg class="pouls" viewBox="0 0 56 24" aria-hidden="true"><path d="M2 12h12l4-9 6 18 5-12 3 3h22"/></svg> <!-- Tracé de pouls -->
+            <span class="frappe-txt">L'assistant analyse votre message…</span> <!-- Libellé -->
+          </div> <!-- Fin de l'indicateur -->
+          <button id="btn-bas" class="btn-bas" type="button" aria-label="Revenir au dernier message" hidden><svg class="ic"><use href="#i-arrow-up"/></svg></button> <!-- Retour en bas -->
+        </div> <!-- Fin de la zone qui défile -->
+        <div class="saisie-zone"> <!-- Zone de saisie en bas -->
+          <div id="reponses" class="reponses" role="group" aria-label="Réponses rapides" hidden></div> <!-- Réponses rapides -->
+          <div id="etat-micro" class="etat-micro" role="status" hidden> <!-- Indicateur d'écoute -->
+            <span class="barres" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> <!-- Barres animées -->
+            <strong id="micro-duree">0:00</strong> <!-- Durée d'écoute -->
+            <span class="discret">Parlez : le texte apparaît dans le champ, rien n'est envoyé.</span> <!-- Consigne -->
+            <button id="btn-arret" class="lien" type="button">Arrêter</button> <!-- Arrête la dictée -->
+          </div> <!-- Fin de l'indicateur -->
+          <div id="erreur-saisie" class="erreur-saisie" role="alert" hidden> <!-- Message d'erreur (micro, connexion) -->
+            <svg class="ic"><use href="#i-alert"/></svg><span id="erreur-texte"></span><button id="btn-fermer-erreur" class="btn-icone petit" type="button" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button> <!-- Icône, texte, fermeture -->
+          </div> <!-- Fin du message d'erreur -->
+          <form id="composer" class="composer" autocomplete="off"> <!-- Zone de saisie -->
+            <textarea id="champ" rows="1" placeholder="Décrivez votre situation…" aria-label="Votre message" enterkeyhint="send"></textarea> <!-- Champ qui grandit -->
+            <button id="btn-micro" class="btn-icone btn-micro" type="button" aria-label="Dicter avec le micro" aria-pressed="false" title="Dicter avec le micro"><svg class="ic"><use id="micro-use" href="#i-mic"/></svg></button> <!-- Micro intégré -->
+            <button id="btn-envoyer" class="btn-envoi" type="submit" aria-label="Envoyer le message" title="Envoyer" disabled><svg class="ic"><use href="#i-arrow-up"/></svg></button> <!-- Envoi -->
+          </form> <!-- Fin du formulaire -->
+          <p id="aide" class="aide"></p> <!-- Aide contextuelle selon la phase -->
+        </div> <!-- Fin de la zone de saisie -->
+      </section> <!-- Fin de la page conversation -->
+
+      <section id="page-guide" class="page"><div class="contenu contenu-large" id="guide"></div></section> <!-- Page : Guide d'utilisation -->
+      <section id="page-kb" class="page"><div class="contenu" id="kb"></div></section> <!-- Page : base de connaissances -->
+
+      <section id="page-tests" class="page"> <!-- Page : tests -->
+        <div class="contenu"> <!-- Contenu -->
+          <header class="page-tete"> <!-- Titre -->
+            <div><h1>Tests</h1><p class="chapeau">Chaque scénario vérifie les conclusions attendues, les conclusions interdites et la cohérence entre chaînage avant et chaînage arrière.</p></div> <!-- Titre et description -->
+            <div class="page-actions"><button id="btn-tests" class="btn btn-primaire" type="button"><svg class="ic"><use href="#i-flask"/></svg><span>Exécuter les tests</span></button></div> <!-- Lance les tests -->
+          </header> <!-- Fin du titre -->
+          <div id="tests-resultat"> <!-- Résultats -->
+            <div class="vide" id="tests-vide"><svg class="ic"><use href="#i-flask"/></svg><p><strong>Aucun test exécuté</strong></p><p>Lancez la batterie pour vérifier les scénarios du cahier des charges.</p></div> <!-- État vide -->
+          </div> <!-- Fin des résultats -->
+        </div> <!-- Fin du contenu -->
+      </section> <!-- Fin de la page tests -->
+
+      <section id="page-apropos" class="page"><div class="contenu" id="apropos"></div></section> <!-- Page : à propos -->
+
+    </main> <!-- Fin de la zone des pages -->
+  </div> <!-- Fin de la colonne -->
+</div> <!-- Fin du conteneur principal -->
+
+<dialog id="dlg-confirm" class="dialogue" aria-labelledby="dlg-titre"> <!-- Boîte de confirmation (actions importantes) -->
+  <div class="dialogue-corps"><h2 id="dlg-titre"></h2><p id="dlg-texte"></p></div> <!-- Titre et explication -->
+  <div class="dialogue-pied"><button id="dlg-annuler" class="btn" type="button">Annuler</button><button id="dlg-ok" class="btn btn-danger" type="button">Confirmer</button></div> <!-- Boutons -->
+</dialog> <!-- Fin de la boîte de confirmation -->
+
+<div id="toasts" class="toasts" aria-live="polite"></div> <!-- Notifications discrètes -->
+
+<script src="app.js"></script> <!-- Logique de l'interface -->
+</body> <!-- Fin du corps -->
+</html> <!-- Fin du document -->
