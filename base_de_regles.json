@@ -1,0 +1,395 @@
+{
+  "avertissement": "Exemples de formalisation, à valider par un professionnel de santé.",
+  "regles": [
+    {
+      "id": "R1",
+      "si": [
+        "rapport_a_risque",
+        "rapport_non_protege"
+      ],
+      "alors": "exposition_potentielle",
+      "note": "Rapport non protégé signalé.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET Le rapport a eu lieu sans aucune protection ALORS Une situation d'exposition potentielle est identifiée"
+    },
+    {
+      "id": "R2",
+      "si": [
+        "preservatif_dechire"
+      ],
+      "alors": "incident_contraceptif",
+      "note": "Préservatif déchiré.",
+      "formule": "SI Le préservatif s'est déchiré ALORS Un incident contraceptif est identifié"
+    },
+    {
+      "id": "R3",
+      "si": [
+        "incident_contraceptif",
+        "rapport_a_risque"
+      ],
+      "alors": "evaluation_risque_necessaire",
+      "note": "Un incident exige d'évaluer l'exposition.",
+      "formule": "SI Un incident contraceptif est identifié ET Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ALORS Une évaluation du risque d'exposition est nécessaire"
+    },
+    {
+      "id": "R4",
+      "si": [
+        "exposition_potentielle",
+        "rapport_recent"
+      ],
+      "alors": "orientation_rapide",
+      "note": "Fenêtre de contraception d'urgence (5 jours).",
+      "formule": "SI Une situation d'exposition potentielle est identifiée ET Le rapport date de 5 jours ou moins ALORS Orientation rapide vers un professionnel de santé ou un pharmacien"
+    },
+    {
+      "id": "R5",
+      "si": [
+        "retard_regles",
+        "!test_realise"
+      ],
+      "alors": "test_a_realiser",
+      "note": "Retard des règles sans test.",
+      "formule": "SI Un retard des règles est signalé ET NON (Un test de grossesse a été réalisé) ALORS Un test de grossesse doit être réalisé"
+    },
+    {
+      "id": "R6",
+      "si": [
+        "test_grossesse_positif"
+      ],
+      "alors": "consultation_medicale",
+      "note": "Un test positif se confirme médicalement.",
+      "formule": "SI Le test de grossesse est positif ALORS Consultation médicale nécessaire (confirmation et accompagnement)"
+    },
+    {
+      "id": "R7",
+      "si": [
+        "test_grossesse_negatif",
+        "test_precoce"
+      ],
+      "alors": "test_a_renouveler",
+      "note": "Un test trop précoce peut être faussement négatif.",
+      "formule": "SI Le test de grossesse est négatif ET Le test a été fait moins de 21 jours après le rapport ALORS Le test négatif est à renouveler (réalisé trop tôt)"
+    },
+    {
+      "id": "R8",
+      "si": [
+        "preservatif_glisse"
+      ],
+      "alors": "incident_contraceptif",
+      "note": "Préservatif glissé ou retiré.",
+      "formule": "SI Le préservatif a glissé ou s'est retiré ALORS Un incident contraceptif est identifié"
+    },
+    {
+      "id": "R9",
+      "si": [
+        "oubli_contraception"
+      ],
+      "alors": "incident_contraceptif",
+      "note": "Oubli ou retard de pilule, patch, injection.",
+      "formule": "SI Un oubli ou un retard de contraception est signalé ALORS Un incident contraceptif est identifié"
+    },
+    {
+      "id": "R10",
+      "si": [
+        "vomissement_pilule"
+      ],
+      "alors": "incident_contraceptif",
+      "note": "Vomissements : absorption de la pilule incertaine.",
+      "formule": "SI Vomissements peu après la prise de la pilule ALORS Un incident contraceptif est identifié"
+    },
+    {
+      "id": "R11",
+      "si": [
+        "evaluation_risque_necessaire"
+      ],
+      "alors": "exposition_potentielle",
+      "note": "L'évaluation conclut à une exposition potentielle.",
+      "formule": "SI Une évaluation du risque d'exposition est nécessaire ALORS Une situation d'exposition potentielle est identifiée"
+    },
+    {
+      "id": "R12",
+      "si": [
+        "rapport_a_risque",
+        "!rapport_non_protege",
+        "!preservatif_dechire",
+        "!preservatif_glisse",
+        "!oubli_contraception",
+        "!vomissement_pilule"
+      ],
+      "alors": "aucune_exposition_identifiee",
+      "note": "Toutes les réponses sont connues et sans incident. Ce n'est jamais une garantie.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET NON (Le rapport a eu lieu sans aucune protection) ET NON (Le préservatif s'est déchiré) ET NON (Le préservatif a glissé ou s'est retiré) ET NON (Un oubli ou un retard de contraception est signalé) ET NON (Vomissements peu après la prise de la pilule) ALORS Aucune exposition identifiée d'après les réponses disponibles"
+    },
+    {
+      "id": "R13",
+      "si": [
+        "!rapport_a_risque"
+      ],
+      "alors": "aucune_exposition_identifiee",
+      "note": "Aucun rapport à risque déclaré.",
+      "formule": "SI NON (Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu) ALORS Aucune exposition identifiée d'après les réponses disponibles"
+    },
+    {
+      "id": "R14",
+      "si": [
+        "retard_regles",
+        "inconnu_test_statut"
+      ],
+      "alors": "test_a_realiser",
+      "note": "Retard sans information sur le test.",
+      "formule": "SI Un retard des règles est signalé ET Information inconnue : réalisation ou résultat du test ALORS Un test de grossesse doit être réalisé"
+    },
+    {
+      "id": "R15",
+      "si": [
+        "exposition_potentielle",
+        "!test_realise"
+      ],
+      "alors": "test_a_realiser",
+      "note": "Exposition potentielle : planifier un test.",
+      "formule": "SI Une situation d'exposition potentielle est identifiée ET NON (Un test de grossesse a été réalisé) ALORS Un test de grossesse doit être réalisé"
+    },
+    {
+      "id": "R16",
+      "si": [
+        "test_grossesse_negatif",
+        "retard_regles"
+      ],
+      "alors": "retard_persistant_a_surveiller",
+      "note": "Test négatif mais règles absentes.",
+      "formule": "SI Le test de grossesse est négatif ET Un retard des règles est signalé ALORS Le retard de règles persistant est à surveiller malgré un test négatif"
+    },
+    {
+      "id": "R17",
+      "si": [
+        "test_invalide"
+      ],
+      "alors": "test_a_refaire",
+      "note": "Un test invalide ne conclut rien.",
+      "formule": "SI Le test de grossesse est invalide ALORS Le test invalide est à refaire"
+    },
+    {
+      "id": "R18",
+      "si": [
+        "retard_regles",
+        "cycle_irregulier"
+      ],
+      "alors": "retard_a_interpreter",
+      "note": "Cycle irrégulier : retard moins informatif.",
+      "formule": "SI Un retard des règles est signalé ET Le cycle menstruel est irrégulier ALORS Le retard est difficile à interpréter (cycle irrégulier)"
+    },
+    {
+      "id": "R19",
+      "si": [
+        "douleur_abdominale_intense"
+      ],
+      "alors": "signe_alerte",
+      "note": "Signe d'alerte.",
+      "formule": "SI Douleur abdominale intense ALORS Un signe d'alerte médicale est signalé"
+    },
+    {
+      "id": "R20",
+      "si": [
+        "malaise"
+      ],
+      "alors": "signe_alerte",
+      "note": "Signe d'alerte.",
+      "formule": "SI Malaise ALORS Un signe d'alerte médicale est signalé"
+    },
+    {
+      "id": "R21",
+      "si": [
+        "saignements_abondants"
+      ],
+      "alors": "signe_alerte",
+      "note": "Signe d'alerte.",
+      "formule": "SI Saignements abondants ALORS Un signe d'alerte médicale est signalé"
+    },
+    {
+      "id": "R22",
+      "si": [
+        "signe_alerte"
+      ],
+      "alors": "orientation_urgente",
+      "note": "Un signe d'alerte impose une prise en charge urgente.",
+      "formule": "SI Un signe d'alerte médicale est signalé ALORS Orientation urgente vers un service de santé"
+    },
+    {
+      "id": "R23",
+      "si": [
+        "test_grossesse_positif",
+        "signe_alerte"
+      ],
+      "alors": "complication_a_eliminer",
+      "note": "Test positif et douleurs ou saignements : écarter une complication.",
+      "formule": "SI Le test de grossesse est positif ET Un signe d'alerte médicale est signalé ALORS Une complication doit être écartée en urgence"
+    },
+    {
+      "id": "R24",
+      "si": [
+        "ce_utilisee",
+        "ce_apres_72h"
+      ],
+      "alors": "ce_a_verifier",
+      "note": "Efficacité réduite si prise tardive.",
+      "formule": "SI Une contraception d'urgence a été utilisée ET La contraception d'urgence a été prise plus de 72 h après le rapport ALORS L'efficacité de la contraception d'urgence est à vérifier"
+    },
+    {
+      "id": "R25",
+      "si": [
+        "ce_utilisee",
+        "vomissement_apres_ce"
+      ],
+      "alors": "ce_a_verifier",
+      "note": "Une dose vomie peut devoir être renouvelée.",
+      "formule": "SI Une contraception d'urgence a été utilisée ET Vomissements après la contraception d'urgence ALORS L'efficacité de la contraception d'urgence est à vérifier"
+    },
+    {
+      "id": "R26",
+      "si": [
+        "ce_utilisee",
+        "exposition_potentielle"
+      ],
+      "alors": "suivi_apres_ce",
+      "note": "Aucune méthode d'urgence n'est efficace à 100 %.",
+      "formule": "SI Une contraception d'urgence a été utilisée ET Une situation d'exposition potentielle est identifiée ALORS Un suivi après contraception d'urgence est nécessaire"
+    },
+    {
+      "id": "R27",
+      "si": [
+        "rapport_a_risque",
+        "rapport_non_protege"
+      ],
+      "alors": "risque_ist",
+      "note": "Rapport sans protection.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET Le rapport a eu lieu sans aucune protection ALORS Un risque d'infection sexuellement transmissible est à évaluer"
+    },
+    {
+      "id": "R28",
+      "si": [
+        "rapport_a_risque",
+        "preservatif_dechire"
+      ],
+      "alors": "risque_ist",
+      "note": "Rupture du préservatif.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET Le préservatif s'est déchiré ALORS Un risque d'infection sexuellement transmissible est à évaluer"
+    },
+    {
+      "id": "R29",
+      "si": [
+        "rapport_a_risque",
+        "preservatif_glisse"
+      ],
+      "alors": "risque_ist",
+      "note": "Glissement du préservatif.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET Le préservatif a glissé ou s'est retiré ALORS Un risque d'infection sexuellement transmissible est à évaluer"
+    },
+    {
+      "id": "R30",
+      "si": [
+        "risque_ist",
+        "rapport_moins_72h"
+      ],
+      "alors": "pep_a_evoquer",
+      "note": "Le traitement post-exposition doit être débuté vite.",
+      "formule": "SI Un risque d'infection sexuellement transmissible est à évaluer ET Le rapport date de 3 jours ou moins ALORS Un traitement post-exposition (VIH) est à évoquer rapidement"
+    },
+    {
+      "id": "R31",
+      "si": [
+        "inconnu_rapport_a_risque"
+      ],
+      "alors": "informations_insuffisantes",
+      "note": "Existence du rapport inconnue.",
+      "formule": "SI Information inconnue : existence d'un rapport à risque ALORS Les informations sont insuffisantes pour conclure"
+    },
+    {
+      "id": "R32",
+      "si": [
+        "rapport_a_risque",
+        "inconnu_date_rapport"
+      ],
+      "alors": "informations_insuffisantes",
+      "note": "Date du rapport inconnue.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET Information inconnue : date du rapport ALORS Les informations sont insuffisantes pour conclure"
+    },
+    {
+      "id": "R33",
+      "si": [
+        "rapport_a_risque",
+        "inconnu_rapport_non_protege"
+      ],
+      "alors": "informations_insuffisantes",
+      "note": "Protection inconnue.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET Information inconnue : usage d'une protection ALORS Les informations sont insuffisantes pour conclure"
+    },
+    {
+      "id": "R34",
+      "si": [
+        "rapport_a_risque",
+        "!rapport_non_protege",
+        "inconnu_incident"
+      ],
+      "alors": "informations_insuffisantes",
+      "note": "Informations contraceptives incomplètes.",
+      "formule": "SI Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu ET NON (Le rapport a eu lieu sans aucune protection) ET Information incomplète : incident de contraception ALORS Les informations sont insuffisantes pour conclure"
+    },
+    {
+      "id": "R35",
+      "si": [
+        "test_grossesse_negatif",
+        "inconnu_date_test"
+      ],
+      "alors": "informations_insuffisantes",
+      "note": "Date du test inconnue : fiabilité non évaluable.",
+      "formule": "SI Le test de grossesse est négatif ET Information inconnue : date du test ALORS Les informations sont insuffisantes pour conclure"
+    }
+  ],
+  "faits": {
+    "rapport_a_risque": "Un rapport sexuel susceptible d'entraîner une grossesse a eu lieu",
+    "rapport_non_protege": "Le rapport a eu lieu sans aucune protection",
+    "preservatif_dechire": "Le préservatif s'est déchiré",
+    "preservatif_glisse": "Le préservatif a glissé ou s'est retiré",
+    "oubli_contraception": "Un oubli ou un retard de contraception est signalé",
+    "vomissement_pilule": "Vomissements peu après la prise de la pilule",
+    "rapport_recent": "Le rapport date de 5 jours ou moins",
+    "rapport_moins_72h": "Le rapport date de 3 jours ou moins",
+    "retard_regles": "Un retard des règles est signalé",
+    "cycle_irregulier": "Le cycle menstruel est irrégulier",
+    "ce_utilisee": "Une contraception d'urgence a été utilisée",
+    "ce_apres_72h": "La contraception d'urgence a été prise plus de 72 h après le rapport",
+    "vomissement_apres_ce": "Vomissements après la contraception d'urgence",
+    "test_realise": "Un test de grossesse a été réalisé",
+    "test_grossesse_positif": "Le test de grossesse est positif",
+    "test_grossesse_negatif": "Le test de grossesse est négatif",
+    "test_invalide": "Le test de grossesse est invalide",
+    "test_precoce": "Le test a été fait moins de 21 jours après le rapport",
+    "douleur_abdominale_intense": "Douleur abdominale intense",
+    "malaise": "Malaise",
+    "saignements_abondants": "Saignements abondants",
+    "inconnu_rapport_a_risque": "Information inconnue : existence d'un rapport à risque",
+    "inconnu_date_rapport": "Information inconnue : date du rapport",
+    "inconnu_rapport_non_protege": "Information inconnue : usage d'une protection",
+    "inconnu_incident": "Information incomplète : incident de contraception",
+    "inconnu_date_test": "Information inconnue : date du test",
+    "inconnu_test_statut": "Information inconnue : réalisation ou résultat du test",
+    "incident_contraceptif": "Un incident contraceptif est identifié",
+    "evaluation_risque_necessaire": "Une évaluation du risque d'exposition est nécessaire",
+    "exposition_potentielle": "Une situation d'exposition potentielle est identifiée",
+    "aucune_exposition_identifiee": "Aucune exposition identifiée d'après les réponses disponibles",
+    "orientation_rapide": "Orientation rapide vers un professionnel de santé ou un pharmacien",
+    "orientation_urgente": "Orientation urgente vers un service de santé",
+    "signe_alerte": "Un signe d'alerte médicale est signalé",
+    "test_a_realiser": "Un test de grossesse doit être réalisé",
+    "test_a_renouveler": "Le test négatif est à renouveler (réalisé trop tôt)",
+    "test_a_refaire": "Le test invalide est à refaire",
+    "retard_persistant_a_surveiller": "Le retard de règles persistant est à surveiller malgré un test négatif",
+    "retard_a_interpreter": "Le retard est difficile à interpréter (cycle irrégulier)",
+    "consultation_medicale": "Consultation médicale nécessaire (confirmation et accompagnement)",
+    "complication_a_eliminer": "Une complication doit être écartée en urgence",
+    "ce_a_verifier": "L'efficacité de la contraception d'urgence est à vérifier",
+    "suivi_apres_ce": "Un suivi après contraception d'urgence est nécessaire",
+    "risque_ist": "Un risque d'infection sexuellement transmissible est à évaluer",
+    "pep_a_evoquer": "Un traitement post-exposition (VIH) est à évoquer rapidement",
+    "informations_insuffisantes": "Les informations sont insuffisantes pour conclure"
+  }
+}

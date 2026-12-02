@@ -1,0 +1,1 @@
+streamlit>=1.40,<2  # Interface web (cookies lus avec st.context : version récente recommandée)
